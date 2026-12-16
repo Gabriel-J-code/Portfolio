@@ -4,9 +4,9 @@ Passo a passo para colocar a API em produção. O [README](../README.md#produç�
 
 | Peça | Serviço | Situação |
 |---|---|---|
-| Banco de dados | [Neon](https://neon.tech) (PostgreSQL 18, AWS Virginia `us-east-1`) | ⏳ Recriar em Virginia |
-| E-mail do 2FA | [Resend](https://resend.com) (API HTTP) | ⏳ Criar a conta e a chave |
-| API | [Render](https://render.com) (plano free, imagem pelo Dockerfile) | ⏳ Próxima etapa |
+| Banco de dados | [Neon](https://neon.tech) (PostgreSQL 18, AWS Virginia `us-east-1`) | ✅ Pronto (testado com a imagem de produção) |
+| E-mail do 2FA | [Resend](https://resend.com) (API HTTP) | ✅ Pronto (login real testado) |
+| API | [Render](https://render.com) (plano free, imagem pelo Dockerfile) | ✅ No ar (login com 2FA testado) |
 
 > **Segredos nunca entram no repositório nem em arquivos do projeto.** Guarde-os num gerenciador de senhas (Bitwarden, 1Password...) e, no Render, nas variáveis de ambiente do serviço.
 
@@ -168,14 +168,55 @@ A resposta traz `"Codigo de acesso enviado por e-mail"` e o código chega na cai
 
 Para encerrar: **Ctrl+C** no terminal da API e **feche o terminal**, o que apaga as variáveis com os segredos.
 
-## 4. Render (próxima etapa)
+## 4. API no Render
 
-**Por que o Render:** plano gratuito sem cartão de crédito, com build direto do `Dockerfile` a partir do repositório do GitHub. O serviço "dorme" depois de ~15 minutos sem acesso e leva cerca de 1 minuto para acordar (o front vai mostrar um "carregando"). O Google Cloud Run foi descartado porque exigiu pré-pagamento.
+**Por que o Render:** plano gratuito sem cartão de crédito, com build direto do `Dockerfile` a partir do repositório do GitHub. O serviço "dorme" depois de ~15 minutos sem acesso e leva por volta de 1 a 2 minutos para acordar. O front não espera por isso: mostra um snapshot estático do conteúdo e troca pelos dados da API quando ela responde (ver o README geral). O Google Cloud Run foi descartado porque exigiu pré-pagamento.
 
-A documentar conforme for feito:
+### Criar o Web Service
 
-- [ ] Web Service com runtime Docker, root directory `portfolio-api`, região **Virginia** (a mesma do Neon; não dá para mudar depois)
-- [ ] Variáveis de ambiente: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `JWT_SECRET`, `RESEND_API_KEY`, `MAIL_FROM`, `CORS_ORIGINS` (`SPRING_PROFILES_ACTIVE=prod` já vem da imagem; `PORT` é definida pelo Render)
-- [ ] Health check em `/api/projetos`
-- [x] Memória (512 MB no free), CPU (0,1) e pool do Hikari: imagem ajustada e medida (startup ~94 s, ~200 MB; ver "Imagem Docker" no README)
-- [ ] Login com 2FA de ponta a ponta
+Entre no Render com a conta do GitHub (assim ele já enxerga o repositório) e crie **New → Web Service** a partir de `Gabriel-J-code/Portfolio`:
+
+| Campo | Valor | Por quê |
+|---|---|---|
+| Name | `portfolio-api` | Vira parte da URL (`portfolio-api-xxxx.onrender.com`) |
+| Language | **Docker** | O Render usa o nosso `Dockerfile`, com CDS e ajustes de memória |
+| Branch | `main` | |
+| Region | **Virginia (US East)** | A mesma do Neon. **Não dá para mudar depois** |
+| Root Directory | `portfolio-api` | Onde está o `Dockerfile`; também faz só mudanças nessa pasta dispararem deploy |
+| Instance Type | **Free** | 512 MB de RAM, 0,1 de CPU |
+| Health Check Path (em Advanced) | `/api/projetos` | O Render só troca para a versão nova quando esse endereço responde 200; se o deploy falhar, a versão anterior continua no ar |
+
+### Variáveis de ambiente
+
+Cole cada valor direto do gerenciador de senhas, **sem aspas e sem espaços** (no painel, aspas viram parte do valor):
+
+| Variável | Valor |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://<host sem -pooler>/portfolio?sslmode=require` (a URL **inteira**, não só o host) |
+| `DB_USER` | `portfolio_owner` |
+| `DB_PASSWORD` | Segredo |
+| `ADMIN_EMAIL` | E-mail do admin, o mesmo da conta do Resend |
+| `ADMIN_PASSWORD` | Segredo (só é usado se a tabela `acessos` estiver vazia) |
+| `JWT_SECRET` | Segredo |
+| `RESEND_API_KEY` | Segredo |
+| `MAIL_FROM` | `onboarding@resend.dev` |
+| `CORS_ORIGINS` | Endereço do front. Enquanto ele não existe, `http://localhost:3000` (o perfil `prod` não sobe com a variável vazia) |
+
+**Não** crie `PORT` nem `SPRING_PROFILES_ACTIVE`: o Render define a `PORT` (hoje `10000`; a API lê com `server.port=${PORT:8080}`) e o perfil `prod` já vem na imagem. Trocar uma variável depois faz um novo deploy sem rebuild (**Save and deploy**).
+
+### O que esperar no log
+
+- No **build**, vários avisos `[cds] Pre JDK 6 class not supported by CDS: ... GeneratedConstructorAccessor...`: são inofensivos. São classes que a JVM gera na hora para acelerar a reflexão e que o CDS não consegue arquivar; ele pula essas e guarda o resto.
+- Na subida: `Tomcat initialized with port 10000` e `Started PortfolioApiApplication`. Sem `Successfully applied`, porque as tabelas já foram criadas no teste da seção 3.
+
+### Problemas encontrados
+
+- **`'url' must start with "jdbc"`**: o `DB_URL` não tem a URL JDBC completa. Pode ter só o host, ter aspas ou espaço no começo, ter a string original do Neon (`postgresql://...`) ou simplesmente faltar (nesse caso o Spring usa o texto literal `${DB_URL}`). A causa raiz é sempre a **última** linha `Caused by:` do log.
+
+### Checklist
+
+- [x] Web Service com runtime Docker, root directory `portfolio-api`, região Virginia
+- [x] Variáveis de ambiente
+- [x] Health check em `/api/projetos`
+- [x] Memória (512 MB), CPU (0,1) e pool do Hikari: imagem ajustada e medida (startup ~94 s, ~200 MB; ver "Imagem Docker" no README)
+- [x] Login com 2FA de ponta a ponta em produção

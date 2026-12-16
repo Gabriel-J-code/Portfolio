@@ -18,7 +18,8 @@ O site público (Flutter Web) só **lê** os dados. O cadastro é feito por um p
 | Documentação | OpenAPI 3 / Swagger UI (springdoc) |
 | Testes | JUnit 5, MockMvc, Testcontainers |
 | E-mail | SMTP (Mailpit) em desenvolvimento; API HTTP do Resend em produção |
-| Planejado | Redis (cache), RabbitMQ (eventos), deploy no Render |
+| Hospedagem | Render (plano free, imagem Docker), região Virginia, junto do banco |
+| Planejado | Redis (cache), RabbitMQ (eventos) |
 
 ## Pré-requisitos
 
@@ -368,4 +369,4 @@ Escolhas feitas de propósito, com o motivo. O que está fora do escopo agora te
 - [x] Dockerfile da API (multi-stage, camadas, usuário sem root)
 - [x] CI com GitHub Actions (testes a cada push e pull request)
 - [x] E-mail do 2FA por API HTTP (Resend) em produção
-- [ ] Deploy no Render
+- [x] Deploy no Render (Virginia, junto do banco no Neon)

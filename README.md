@@ -76,7 +76,8 @@ Pré-requisitos: JDK 17+ e Docker Desktop.
 - [x] API pronta para produção: migrações com Flyway, perfil de produção e imagem Docker
 - [x] CI: testes da API no GitHub Actions a cada push e pull request
 - [ ] Cache com Redis nas consultas públicas
-- [ ] Deploy: API no Render (banco no Neon, e-mail pelo Resend), site no GitHub Pages ou Cloudflare Pages
+- [x] Deploy da API no Render (banco no Neon, e-mail pelo Resend)
+- [ ] Deploy do site no GitHub Pages ou Cloudflare Pages
 
 ## Uso de IA
 
