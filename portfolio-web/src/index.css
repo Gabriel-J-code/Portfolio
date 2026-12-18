@@ -1,0 +1,16 @@
+/* Base mínima. O visual (cores, Jersey 10 + Inter) entra com o layout do Figma. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  padding: 16px;
+}

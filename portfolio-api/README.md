@@ -4,7 +4,7 @@
 
 API REST que alimenta o portfólio pessoal de **Gabriel de Jesus**: projetos (P&D/estágios e acadêmicos), competências, contatos e dados de apresentação.
 
-O site público (Flutter Web) só **lê** os dados. O cadastro é feito por um painel administrativo privado, que usa os endpoints protegidos desta API.
+O site público (React) só **lê** os dados. O cadastro é feito por um painel administrativo privado, que usa os endpoints protegidos desta API.
 
 > **Status:** em desenvolvimento. Todo o conteúdo do site (Projetos, Tags, Competências, Contatos e Dados Gerais) e o login em duas etapas (senha + código por e-mail → JWT) estão prontos e testados. Veja o [Roadmap](#roadmap).
 
@@ -43,7 +43,7 @@ cp .env.example .env
 | `ADMIN_PASSWORD` | Senha da conta do painel (veja [Autenticação](#autenticação)). |
 | `JWT_SECRET` | Chave que assina os tokens de acesso: 32 bytes aleatórios em Base64. O `.env.example` traz o comando para gerar. **Quem tiver essa chave consegue forjar tokens.** |
 | `ADMIN_EMAIL` | E-mail da conta do painel e destino do código de acesso. Em desenvolvimento, qualquer endereço serve: o Mailpit captura tudo. |
-| `CORS_ORIGINS` | *(Opcional)* Sites que podem chamar a API pelo navegador, separados por vírgula (ex.: `https://seu-usuario.github.io`). Sem ela, vale o padrão de desenvolvimento: Flutter Web em `localhost`, qualquer porta. Veja [CORS](#cors). |
+| `CORS_ORIGINS` | *(Opcional)* Sites que podem chamar a API pelo navegador, separados por vírgula (ex.: `https://seu-usuario.github.io`). Sem ela, vale o padrão de desenvolvimento: site em `localhost`, qualquer porta. Veja [CORS](#cors). |
 
 A conta do painel é criada automaticamente na **primeira** inicialização, se a tabela `acessos` estiver vazia. Mudar o `.env` depois **não** altera uma conta já existente.
 
@@ -184,7 +184,7 @@ Limitações conhecidas: não há **refresh token** (depois de 2 horas, faz-se l
 
 ### CORS
 
-O front-end (Flutter Web) fica em outro domínio, e o navegador só entrega a ele as respostas da API se ela autorizar aquela **origem**. As origens permitidas vêm de `CORS_ORIGINS` (padrão: `http://localhost:[*]` e `http://127.0.0.1:[*]`, em que `[*]` significa qualquer porta, porque o Flutter usa uma porta aleatória em desenvolvimento). Em produção, use só o domínio real do front.
+O front-end (React) fica em outro domínio, e o navegador só entrega a ele as respostas da API se ela autorizar aquela **origem**. As origens permitidas vêm de `CORS_ORIGINS` (padrão: `http://localhost:[*]` e `http://127.0.0.1:[*]`; `[*]` = qualquer porta, então serve para o Vite em desenvolvimento, na 5173). Em produção, use só o domínio real do front.
 
 - Métodos `GET`, `POST`, `PUT` e `DELETE`; cabeçalhos `Authorization` e `Content-Type`; o `Location` do `201` fica visível para o front.
 - Sem cookies (`allowCredentials=false`): o token vai no cabeçalho.

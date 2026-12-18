@@ -8,13 +8,13 @@ O projeto também é um laboratório: o back-end segue práticas usadas no merca
 
 > **Status:** em desenvolvimento.
 > - ✅ **API (back-end):** todo o conteúdo do site e o login do painel estão prontos e testados.
-> - 🚧 **Site (front-end Flutter):** em planejamento (layout e protótipo).
+> - 🚧 **Site (front-end React):** camada de dados pronta (snapshot + API, TanStack Query); visual em construção.
 
 ## Arquitetura
 
 ```mermaid
 flowchart LR
-    V["Visitante<br/>(navegador)"] -->|"GET (público)"| F["Site<br/>Flutter Web"]
+    V["Visitante<br/>(navegador)"] -->|"GET (público)"| F["Site<br/>React (Vite)"]
     A["Administrador"] -->|"login + 2FA"| P["Painel admin<br/>(planejado)"]
     F -->|"HTTP/JSON"| API["portfolio-api<br/>Spring Boot"]
     P -->|"HTTP/JSON + JWT"| API
@@ -37,7 +37,7 @@ Diagrama gerado pelo DBeaver a partir do banco real. `projeto_tag` liga projetos
 | Pasta | Conteúdo | Documentação |
 |---|---|---|
 | [`portfolio-api/`](portfolio-api/) | API REST em Java 17 + Spring Boot 4 | [README da API](portfolio-api/README.md): como rodar, testar, endpoints e decisões de projeto |
-| [`web/`](web/) | Site em Flutter Web (ainda o projeto inicial) | Em breve |
+| [`portfolio-web/`](portfolio-web/) | Site em React + TypeScript, com Vite: camada de dados pronta, visual em construção | [README](portfolio-web/README.md) |
 | [`doc/`](doc/) | Diagramas | [Modelo relacional](doc/modelo-relacional.png) |
 | [`.github/workflows/`](.github/workflows/) | CI no GitHub Actions (testes da API a cada push/PR) | [Integração contínua](portfolio-api/README.md#integração-contínua-github-actions) |
 
@@ -49,7 +49,7 @@ Diagrama gerado pelo DBeaver a partir do banco real. `projeto_tag` liga projetos
 | Banco de dados | PostgreSQL 18 (Docker em dev; Neon em produção) |
 | Qualidade | JUnit 5, MockMvc, Testcontainers (testes de integração contra um PostgreSQL real) |
 | Documentação da API | OpenAPI 3 / Swagger UI |
-| Front-end | Flutter Web |
+| Front-end | React + TypeScript (Vite), TanStack Query |
 | Ambiente local | Docker Compose (PostgreSQL + Mailpit para capturar os e-mails) |
 
 ## Como rodar
@@ -70,7 +70,7 @@ Pré-requisitos: JDK 17+ e Docker Desktop.
 - [x] API: projetos, tags, competências, contatos e dados gerais (CRUD completo, com validação e testes)
 - [x] API: login em duas etapas (senha + código por e-mail → JWT) e CORS
 - [ ] Layout do site no Figma
-- [ ] Site em Flutter Web: página única com as seções Sobre, Competências, Projetos e Contato
+- [ ] Site em React: página única com as seções Sobre, Competências, Projetos e Contato
 - [ ] Snapshot estático do conteúdo publicado com o site: aparece na hora enquanto a API (que dorme no plano gratuito) acorda, e é regerado pelo GitHub Actions
 - [ ] Painel administrativo para cadastrar o conteúdo
 - [x] API pronta para produção: migrações com Flyway, perfil de produção e imagem Docker
